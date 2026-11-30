@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReWear | Home</title>
+</head>
+<body>
+
+    <h1>Welcome to ReWear</h1>
+
+    {% if user.is_authenticated %}
+
+        <h2>Hello, {{ user.username }}!</h2>
+
+        <p>Account type: {{ user.get_role_display }}</p>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
+
+    {% else %}
+
+        <p>Welcome to our thrift marketplace.</p>
+
+        <a href="{% url 'login' %}">Login</a>
+        |
+        <a href="{% url 'register' %}">Register</a>
+
+    {% endif %}
+
+    {% if user.role == 'USER' %}
+
+    <p>
+        <a href="{% url 'seller_application' %}">
+            Apply to Become a Seller
+        </a>
+    </p>
+
+    {% elif user.role == 'SELLER' %}
+
+        <p>You are an approved seller!</p>
+
+    {% endif %}
+
+</body>
+</html>
