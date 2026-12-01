@@ -16,6 +16,7 @@ class User(AbstractUser):
         default='USER'
     )
 
+
     def __str__(self):
         return self.username
 

@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Listing</title>
+</head>
+<body>
+
+    <h2>Edit Listing</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <h3>Existing Images</h3>
+
+        {% for image in product.images.all %}
+            <div style="margin-bottom: 15px;">
+                <img src="{% url 'product_image' image.id %}"
+                     width="150"
+                     alt="Product image">
+
+                <button type="submit"
+                        form="delete-image-{{ image.id }}"
+                        formmethod="post">
+                    Remove Image
+                </button>
+            </div>
+        {% empty %}
+            <p>No images uploaded.</p>
+        {% endfor %}
+
+        <h3>Add New Images</h3>
+
+        <input type="file"
+               name="images"
+               multiple
+               accept="image/*">
+
+        <br><br>
+
+        <button type="submit">Save Changes</button>
+    </form>
+
+    {% for image in product.images.all %}
+        <form id="delete-image-{{ image.id }}"
+              method="POST"
+              action="{% url 'delete_product_image' image.id %}">
+            {% csrf_token %}
+        </form>
+    {% endfor %}
+
+    <a href="{% url 'seller_dashboard' %}">Back to Dashboard</a>
+
+</body>
+</html>

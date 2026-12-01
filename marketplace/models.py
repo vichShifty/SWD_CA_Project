@@ -17,6 +17,7 @@ class Product(models.Model):
         ('PENDING', 'Pending'),
         ('APPROVED', 'Approved'),
         ('REJECTED', 'Rejected'),
+        ('SOLD', 'Sold'),
     ]
 
     seller = models.ForeignKey(
