@@ -1,6 +1,8 @@
+
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.conf import settings
+from .fields import EncryptedCharField
 
 
 class User(AbstractUser):
@@ -15,7 +17,20 @@ class User(AbstractUser):
         choices=ROLE_CHOICES,
         default='USER'
     )
+    
+    totp_secret = EncryptedCharField(
+        max_length=255,
+        blank=True,
+        default=''
+    )
 
+    totp_enabled = models.BooleanField(
+        default=False
+    )
+    totp_last_used_step = models.BigIntegerField(
+        null=True,
+        blank=True
+    )
 
     def __str__(self):
         return self.username
@@ -63,3 +78,57 @@ class SellerApplication(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.status}"
+
+
+class TwoFactorLoginAttempt(models.Model):
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='two_factor_attempt'
+    )
+
+    failed_attempts = models.PositiveIntegerField(
+        default=0
+    )
+
+    locked_until = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
+
+    def __str__(self):
+        return f"{self.user.username} - {self.failed_attempts} failed attempts"
+
+
+class TwoFactorRecoveryCode(models.Model):
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='recovery_codes'
+    )
+
+    code_hash = models.CharField(
+        max_length=128
+    )
+
+    used_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        status = 'Used' if self.used_at else 'Unused'
+        return f"{self.user.username} - {status} recovery code"
