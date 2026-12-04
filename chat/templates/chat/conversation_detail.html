@@ -1,47 +1,35 @@
-
 <!DOCTYPE html>
 <html>
-<head>
-    <title>Conversation</title>
-</head>
-<body>
-
-    <h2>{{ conversation.product.title }}</h2>
-
-    <p>
-        Buyer: {{ conversation.buyer.username }}
-        |
-        Seller: {{ conversation.seller.username }}
-    </p>
-
-    <hr>
-
-    <h3>Messages</h3>
-
-    {% for message in conversation_messages %}
-        <div>
-            <strong>{{ message.sender.username }}</strong>
-            <small>{{ message.created_at }}</small>
-
-            <p>{{ message.content }}</p>
-        </div>
+    <head>
+        {% load static %}
+        <link rel="stylesheet" href="{% static 'accounts/site.css' %}">
+        <title>Conversation</title>
+    </head>
+    <body>
+        <h2>{{ conversation.product.title }}</h2>
+        <p>
+            Buyer: {{ conversation.buyer.username }}
+            |
+            Seller: {{ conversation.seller.username }}
+        </p>
         <hr>
-    {% empty %}
-        <p>No messages yet.</p>
-    {% endfor %}
-
-    <h3>Send a Message</h3>
-
-    <form method="POST">
-        {% csrf_token %}
-        {{ message_form.as_p }}
-
-        <button type="submit">Send Message</button>
-    </form>
-
-    <a href="{% url 'conversation_list' %}">
-        Back to Conversations
-    </a>
-
-</body>
+        <h3>Messages</h3>
+        {% for message in conversation_messages %}
+            <div>
+                <strong>{{ message.sender.username }}</strong>
+                <small>{{ message.created_at }}</small>
+                <p>{{ message.content }}</p>
+            </div>
+            <hr>
+        {% empty %}
+            <p>No messages yet.</p>
+        {% endfor %}
+        <h3>Send a Message</h3>
+        <form method="POST">
+            {% csrf_token %}
+            {{ message_form.as_p }}
+            <button type="submit">Send Message</button>
+        </form>
+        <a href="{% url 'conversation_list' %}">Back to Conversation</a>
+    </body>
 </html>

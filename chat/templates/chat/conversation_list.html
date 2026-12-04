@@ -1,33 +1,27 @@
 
 <!DOCTYPE html>
 <html>
-<head>
-    <title>My Conversations</title>
-</head>
-<body>
-
-    <h2>My Conversations</h2>
-
-    <a href="{% url 'product_list' %}">Marketplace</a>
-
-    {% for conversation in conversations %}
-        <div>
-            <h3>{{ conversation.product.title }}</h3>
-
-            {% if request.user == conversation.buyer %}
-                <p>Seller: {{ conversation.seller.username }}</p>
-            {% else %}
-                <p>Buyer: {{ conversation.buyer.username }}</p>
-            {% endif %}
-
-            <a href="{% url 'conversation_detail' conversation.id %}">
-                Open Conversation
-            </a>
-        </div>
-        <hr>
-    {% empty %}
-        <p>You have no conversations yet.</p>
-    {% endfor %}
-
-</body>
+    <head>
+        {% load static %}
+        <link rel="stylesheet" href="{% static 'accounts/site.css' %}">
+        <title>My Conversations</title>
+    </head>
+    <body>
+        <h2>My Conversations</h2>
+        <a href="{% url 'product_list' %}">Marketplace</a>
+        {% for conversation in conversations %}
+            <div>
+                <h3>{{ conversation.product.title }}</h3>
+                {% if request.user == conversation.buyer %}
+                    <p>Seller: {{ conversation.seller.username }}</p>
+                {% else %}
+                    <p>Buyer: {{ conversation.buyer.username }}</p>
+                {% endif %}
+                <a href="{% url 'conversation_detail' conversation.id %}">Open Conversation</a>
+            </div>
+            <hr>
+        {% empty %}
+            <p>You have no conversations yet.</p>
+        {% endfor %}
+    </body>
 </html>

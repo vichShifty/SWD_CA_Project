@@ -1,0 +1,101 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px 20px;
+    background: white !important;
+    color: #222;
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+h1, h2, h3, h4, h5 {
+    margin: 0 0 18px;
+    font-weight: 600;
+}
+
+p {
+    margin: 10px 0 18px;
+}
+
+a {
+    display: inline-block;
+    margin: 5px;
+}
+
+form:not(.d-inline) {
+    max-width: 480px;
+    margin: 20px auto;
+    text-align: center;
+}
+
+label {
+    display: block;
+    margin: 12px 0 5px;
+}
+
+input, select, textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    padding: 9px;
+    margin: 5px auto 15px;
+    font: inherit;
+}
+
+button, .btn {
+    padding: 8px 16px;
+    margin: 5px;
+    background: white !important;
+    color: #222 !important;
+    border: 1px solid #777 !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.card {
+    background: white !important;
+    border: 1px solid #ddd !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+}
+
+.text-primary, .text-muted {
+    color: #222 !important;
+}
+
+.alert {
+    background: white !important;
+    color: #222 !important;
+    border: 1px solid #ccc !important;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+hr {
+    margin: 25px auto;
+    max-width: 800px;
+}
+
+.row {
+    justify-content: center;
+}
+
+.d-inline {
+    display: inline-block;
+}
