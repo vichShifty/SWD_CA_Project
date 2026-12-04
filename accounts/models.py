@@ -1,12 +1,9 @@
-
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.conf import settings
 from .fields import EncryptedCharField
-
-
+#--
 class User(AbstractUser):
-
     ROLE_CHOICES = [
         ('USER', 'User'),
         ('SELLER', 'Seller'),
@@ -35,9 +32,7 @@ class User(AbstractUser):
     def __str__(self):
         return self.username
 
-
 class SellerApplication(models.Model):
-
     STATUS_CHOICES = [
         ('PENDING', 'Pending'),
         ('APPROVED', 'Approved'),
@@ -79,9 +74,7 @@ class SellerApplication(models.Model):
     def __str__(self):
         return f"{self.user.username} - {self.status}"
 
-
 class TwoFactorLoginAttempt(models.Model):
-
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -106,7 +99,6 @@ class TwoFactorLoginAttempt(models.Model):
 
 
 class TwoFactorRecoveryCode(models.Model):
-
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -135,18 +127,24 @@ class TwoFactorRecoveryCode(models.Model):
 
 
 class PasswordLoginAttempt(models.Model):
+    username = models.CharField(
+        max_length=150
+    )
 
-    username = models.CharField(max_length=150)
     ip_address = models.GenericIPAddressField()
 
-    failed_attempts = models.PositiveIntegerField(default=0)
+    failed_attempts = models.PositiveIntegerField(
+        default=0
+    )
 
     locked_until = models.DateTimeField(
         null=True,
         blank=True
     )
 
-    updated_at = models.DateTimeField(auto_now=True)
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
 
     class Meta:
         constraints = [

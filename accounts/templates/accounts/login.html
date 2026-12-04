@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,28 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | ReWear</title>
 </head>
-<body>
-
-    <h1>Login to ReWear</h1>
-
-    <form method="POST">
-        {% csrf_token %}
-
-        {{ form.as_p }}
-
-        <button type="submit">Login</button>
-    </form>
-
-    <p>
-        <a href="{% url 'password_reset' %}">
-            Forgot Password?
-        </a>
-    </p>
-
-    <p>
-        Don't have an account?
-        <a href="{% url 'register' %}">Register</a>
-    </p>
-
-</body>
+    <body>
+        <h1>Login to ReWear</h1>
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Login</button>
+        </form>
+        <p>
+            <a href="{% url 'password_reset' %}">Forgot Password?</a>
+        </p>
+        <p>
+            Don't have an account?
+            <a href="{% url 'register' %}">Register</a>
+        </p>
+    </body>
 </html>

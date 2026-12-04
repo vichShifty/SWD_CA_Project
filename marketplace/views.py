@@ -1,4 +1,3 @@
-
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -11,10 +10,9 @@ from .models import Product, ProductImage, Category
 from django.views.decorators.http import require_POST
 from django.http import FileResponse, Http404
 from mimetypes import guess_type
-
+#--
 MAX_IMAGE_SIZE = 5 * 1024 * 1024  # 5 MB
 MAX_IMAGES_PER_PRODUCT = 5
-
 
 def validate_product_images(uploaded_images, existing_count=0):
     if existing_count + len(uploaded_images) > MAX_IMAGES_PER_PRODUCT:

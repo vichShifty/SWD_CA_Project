@@ -1,4 +1,3 @@
-
 from django.urls import path, reverse_lazy
 from django.contrib.auth.views import (
     LogoutView,
@@ -8,12 +7,19 @@ from django.contrib.auth.views import (
     PasswordResetCompleteView,
 )
 from . import views
-
-
+#--
 urlpatterns = [
-    path('', views.home, name='home'),
+    path(
+        '', 
+        views.home, 
+        name='home'
+    ),
 
-    path('register/', views.register, name='register'),
+    path(
+        'register/', 
+        views.register, 
+        name='register'
+    ),
 
     path(
         'login/',
@@ -33,7 +39,6 @@ urlpatterns = [
         name='seller_application'
     ),
 
-    # Two-factor authentication
     path(
         'security/2fa/setup/',
         views.setup_2fa,
@@ -46,7 +51,6 @@ urlpatterns = [
         name='verify_2fa'
     ),
 
-    # Password reset
     path(
         'password-reset/',
         PasswordResetView.as_view(

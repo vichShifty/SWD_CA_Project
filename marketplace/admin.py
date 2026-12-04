@@ -1,13 +1,10 @@
-
 from django.contrib import admin, messages
 from django.db import transaction
 from .models import Category, Product, ProductImage
-
-
+#--
 class ProductImageInline(admin.TabularInline):
     model = ProductImage
     extra = 0
-
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
@@ -21,7 +18,11 @@ class ProductAdmin(admin.ModelAdmin):
         'created_at'
     )
 
-    list_filter = ('status', 'category', 'created_at')
+    list_filter = (
+        'status', 
+        'category', 
+        'created_at'
+    )
 
     search_fields = (
         'title',

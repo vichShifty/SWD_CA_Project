@@ -1,13 +1,10 @@
-
 from django.contrib import admin, messages
 from django.db import transaction
 from django.utils import timezone
 from .models import SellerApplication
-
-
+#---
 @admin.register(SellerApplication)
 class SellerApplicationAdmin(admin.ModelAdmin):
-
     list_display = (
         'user',
         'status',
@@ -17,7 +14,6 @@ class SellerApplicationAdmin(admin.ModelAdmin):
     )
 
     list_filter = ('status', 'submitted_at')
-
     search_fields = ('user__username', 'user__email')
 
     readonly_fields = (
@@ -37,19 +33,14 @@ class SellerApplicationAdmin(admin.ModelAdmin):
 
         with transaction.atomic():
             for application in queryset.select_related('user'):
-
                 if application.status != 'PENDING':
                     continue
-
                 application.user.role = 'SELLER'
                 application.user.save(update_fields=['role'])
-
                 application.status = 'APPROVED'
                 application.reviewed_at = timezone.now()
                 application.reviewed_by = request.user
-
                 application.save()
-
                 count += 1
 
         self.message_user(
@@ -65,16 +56,12 @@ class SellerApplicationAdmin(admin.ModelAdmin):
 
         with transaction.atomic():
             for application in queryset:
-
                 if application.status != 'PENDING':
                     continue
-
                 application.status = 'REJECTED'
                 application.reviewed_at = timezone.now()
                 application.reviewed_by = request.user
-
                 application.save()
-
                 count += 1
 
         self.message_user(

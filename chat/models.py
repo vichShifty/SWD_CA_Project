@@ -1,9 +1,7 @@
-
 from django.db import models
 from django.conf import settings
 from django.utils import timezone
-
-
+#--
 class Conversation(models.Model):
     product = models.ForeignKey(
         'marketplace.Product',
@@ -23,8 +21,13 @@ class Conversation(models.Model):
         related_name='seller_conversations'
     )
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(default=timezone.now)
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    updated_at = models.DateTimeField(
+        default=timezone.now
+    )
 
     class Meta:
         constraints = [
@@ -52,8 +55,9 @@ class Message(models.Model):
     )
 
     content = models.TextField()
-
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
 
     class Meta:
         ordering = ['created_at']

@@ -1,42 +1,27 @@
 
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Set Up Two-Factor Authentication | ReWear</title>
-</head>
-<body>
-
-    <h1>Set Up Two-Factor Authentication</h1>
-
-    <p>
-        Scan this QR code using Google Authenticator,
-        Microsoft Authenticator or another compatible app.
-    </p>
-
-    <img
-        src="data:image/png;base64,{{ qr_code }}"
-        alt="Authenticator QR Code"
-    >
-
-    <h3>Verify your authenticator</h3>
-
-    <p>
-        Enter the six-digit code displayed in your authenticator app.
-    </p>
-
-    <form method="POST">
-        {% csrf_token %}
-
-        {{ form.as_p }}
-
-        <button type="submit">Verify and Enable 2FA</button>
-    </form>
-
-    <p>
-        <a href="{% url 'home' %}">Back to Home</a>
-    </p>
-
-</body>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Set Up Two-Factor Authentication | ReWear</title>
+    </head>
+    <body>
+        <h1>Set Up Two-Factor Authentication</h1>
+        <p>
+            Scan this QR code using Google Authenticator,
+            Microsoft Authenticator or another compatible app.
+        </p>
+        <img src="data:image/png;base64,{{ qr_code }}" alt="Authenticator QR Code">
+        <h3>Verify your authenticator</h3>
+        <p> Enter the six-digit code displayed in your authenticator app. </p>
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Verify and Enable 2FA</button>
+        </form>
+        <p>
+            <a href="{% url 'home' %}">Back to Home</a>
+        </p>
+    </body>
 </html>
