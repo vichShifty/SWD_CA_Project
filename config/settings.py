@@ -51,6 +51,9 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+
+    'accounts.middleware.AdminTwoFactorMiddleware',
+
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -137,3 +140,36 @@ LOGIN_URL = 'login'
 MEDIA_URL = '/media/'
 
 MEDIA_ROOT = BASE_DIR / 'media'
+
+
+# Session and cookie security
+
+# Session expires after 30 minutes of inactivity.
+SESSION_COOKIE_AGE = 1800
+
+# Prevent JavaScript from accessing the session cookie.
+SESSION_COOKIE_HTTPONLY = True
+
+# Keep False during local HTTP development.
+SESSION_COOKIE_SECURE = False
+
+# Prevent JavaScript from accessing the CSRF cookie.
+CSRF_COOKIE_HTTPONLY = True
+
+# Keep False during local HTTP development.
+CSRF_COOKIE_SECURE = False
+
+# Do not force HTTPS on the local development server.
+SECURE_SSL_REDIRECT = False
+
+# Enable HSTS only after production HTTPS is configured.
+SECURE_HSTS_SECONDS = 0
+
+# Additional security headers.
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
+
+# Password reset security
+
+# Password reset links expire after 30 minutes.
+PASSWORD_RESET_TIMEOUT = 1800

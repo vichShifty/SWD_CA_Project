@@ -132,3 +132,29 @@ class TwoFactorRecoveryCode(models.Model):
     def __str__(self):
         status = 'Used' if self.used_at else 'Unused'
         return f"{self.user.username} - {status} recovery code"
+
+
+class PasswordLoginAttempt(models.Model):
+
+    username = models.CharField(max_length=150)
+    ip_address = models.GenericIPAddressField()
+
+    failed_attempts = models.PositiveIntegerField(default=0)
+
+    locked_until = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['username', 'ip_address'],
+                name='unique_password_login_attempt'
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.username} - {self.ip_address}"

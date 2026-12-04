@@ -8,9 +8,8 @@ import time
 import hmac
 
 from datetime import timedelta
-from django.db import transaction
 from django.utils import timezone
-from .models import SellerApplication, TwoFactorLoginAttempt
+from .models import SellerApplication, TwoFactorLoginAttempt, PasswordLoginAttempt
 from django.db.models import Q
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, get_user_model
@@ -21,8 +20,144 @@ from .forms import RegistrationForm, TOTPCodeForm
 from django.contrib.auth.forms import AuthenticationForm
 from django.views.decorators.http import require_http_methods
 from .forms import RegistrationForm, TOTPCodeForm
+from django.db import transaction, IntegrityError
+from functools import wraps
+
+def get_client_ip(request):
+    return request.META.get('REMOTE_ADDR') or '0.0.0.0'
+
+
 
 def user_login(request):
+
+    if request.user.is_authenticated:
+        return redirect('home')
+
+    if request.method == 'POST':
+
+        form = AuthenticationForm(
+            request,
+            data=request.POST
+        )
+
+        username = request.POST.get('username', '').strip()
+        ip_address = get_client_ip(request)
+
+        attempt_record = None
+
+        # Check the persistent login-attempt record.
+        if username:
+            attempt_record = PasswordLoginAttempt.objects.filter(
+                username=username,
+                ip_address=ip_address
+            ).first()
+
+        now = timezone.now()
+
+        if attempt_record and attempt_record.locked_until:
+
+            if attempt_record.locked_until > now:
+                form.add_error(
+                    None,
+                    'Too many failed login attempts. Please try again in 15 minutes.'
+                )
+
+                return render(request, 'accounts/login.html', {
+                    'form': form
+                })
+
+            # Reset an expired lockout.
+            attempt_record.failed_attempts = 0
+            attempt_record.locked_until = None
+            attempt_record.save(
+                update_fields=[
+                    'failed_attempts',
+                    'locked_until',
+                    'updated_at'
+                ]
+            )
+
+        if form.is_valid():
+
+            user = form.get_user()
+
+            # Clear failed password attempts after successful authentication.
+            PasswordLoginAttempt.objects.filter(
+                username=username,
+                ip_address=ip_address
+            ).delete()
+
+            # Users without 2FA can log in normally.
+            if not user.totp_enabled:
+                login(request, user)
+                return redirect('home')
+
+            # A user with 2FA enabled must complete verification.
+            if not user.totp_secret:
+                messages.error(
+                    request,
+                    'Your 2FA configuration is incomplete. Contact the administrator.'
+                )
+                return redirect('login')
+
+            # Prevent session fixation.
+            request.session.cycle_key()
+
+            request.session['pending_2fa_user_id'] = user.pk
+            request.session['pending_2fa_backend'] = user.backend
+            request.session['pending_2fa_attempts'] = 0
+
+            # Give the pending authentication session a five-minute expiry.
+            request.session.set_expiry(300)
+
+            return redirect('verify_2fa')
+
+        # Record an unsuccessful username/password attempt.
+        if username:
+
+            with transaction.atomic():
+
+                attempt_record, _ = (
+                    PasswordLoginAttempt.objects.get_or_create(
+                        username=username,
+                        ip_address=ip_address
+                    )
+                )
+
+                attempt_record = (
+                    PasswordLoginAttempt.objects
+                    .select_for_update()
+                    .get(pk=attempt_record.pk)
+                )
+
+                attempt_record.failed_attempts += 1
+
+                if attempt_record.failed_attempts >= 5:
+                    attempt_record.locked_until = (
+                        timezone.now() + timedelta(minutes=15)
+                    )
+
+                attempt_record.save(
+                    update_fields=[
+                        'failed_attempts',
+                        'locked_until',
+                        'updated_at'
+                    ]
+                )
+
+                if attempt_record.failed_attempts >= 5:
+                    form.add_error(
+                        None,
+                        'Too many failed login attempts. Please try again in 15 minutes.'
+                    )
+
+    else:
+        form = AuthenticationForm(request)
+
+    return render(request, 'accounts/login.html', {
+        'form': form
+    })
+
 
     if request.user.is_authenticated:
         return redirect('home')
@@ -183,6 +318,10 @@ def verify_2fa(request):
 
                 login(request, user, backend=backend)
 
+# Mark staff authentication as verified for Django Admin.
+                if user.is_staff:
+                    request.session['staff_2fa_verified'] = True
+
                 messages.success(
                     request,
                     'You have successfully logged in.'
@@ -260,6 +399,25 @@ def register(request):
 def home(request):
     return render(request, 'accounts/home.html')
 
+def require_staff_2fa(view_func):
+
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+
+        if not request.user.is_authenticated:
+            return redirect('login')
+
+        if request.user.is_staff and not request.user.totp_enabled:
+            messages.warning(
+                request,
+                'You must enable two-factor authentication before accessing this page.'
+            )
+            return redirect('setup_2fa')
+
+        return view_func(request, *args, **kwargs)
+
+    return wrapper
+
 
 @login_required
 def setup_2fa(request):
@@ -300,6 +458,9 @@ def setup_2fa(request):
             if totp.verify(code, valid_window=1):
                 user.totp_enabled = True
                 user.save(update_fields=['totp_enabled'])
+
+                if user.is_staff:
+                    request.session['staff_2fa_verified'] = True
 
                 messages.success(
                     request,
