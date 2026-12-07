@@ -11,7 +11,7 @@ from django.views.decorators.http import require_POST
 from django.http import FileResponse, Http404
 from mimetypes import guess_type
 #--
-MAX_IMAGE_SIZE = 5 * 1024 * 1024  # 5 MB
+MAX_IMAGE_SIZE = 5 * 1024 * 1024
 MAX_IMAGES_PER_PRODUCT = 5
 
 def validate_product_images(uploaded_images, existing_count=0):
@@ -138,29 +138,22 @@ def product_list(request):
         'images'
     ).order_by('-created_at')
 
-    # Get search query
     search_query = request.GET.get('q', '').strip()
 
-    # Get selected category
     selected_category = request.GET.get('category', '').strip()
 
-    # Search by product title or description
     if search_query:
         products = products.filter(
             Q(title__icontains=search_query) |
             Q(description__icontains=search_query)
         )
 
-    # Filter by category
     if selected_category:
         if selected_category.isdigit():
             products = products.filter(
                 category_id=int(selected_category)
             )
-
-    # Retrieve all available categories
     categories = Category.objects.all().order_by('name')
-
     context = {
         'products': products,
         'categories': categories,
@@ -186,7 +179,6 @@ def product_detail(request, product_id):
 
     images = product.images.all()
 
-    # Guests can only view the first two photographs
     if not request.user.is_authenticated:
         images = images[:2]
 
