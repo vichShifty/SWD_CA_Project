@@ -41,46 +41,32 @@ def product_image(request, image_id):
         ),
         id=image_id
     )
-
     product = image.product
-
-    # Administrators and the listing owner can access all their images.
     is_owner = (
         request.user.is_authenticated
         and request.user == product.seller
     )
-
     is_admin = (
         request.user.is_authenticated
         and request.user.is_staff
     )
-
     if not is_owner and not is_admin:
-
-        # Other users can only access approved listings.
         if product.status != 'APPROVED':
             raise Http404
-
-        # Guests can access only the first two images.
         if not request.user.is_authenticated:
             allowed_images = list(
                 product.images.order_by(
                     'uploaded_at', 'id'
                 ).values_list('id', flat=True)[:2]
             )
-
             if image.id not in allowed_images:
                 raise Http404
-
     content_type, _ = guess_type(image.image.name)
-
     response = FileResponse(
         image.image.open('rb'),
         content_type=content_type or 'application/octet-stream'
     )
-
     response['X-Content-Type-Options'] = 'nosniff'
-
     return response
 
 @login_required

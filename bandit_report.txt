@@ -1,0 +1,75 @@
+Run started:2026-12-07 11:30:59.152687+00:00
+
+Test results:
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: accounts\migrations\0006_alter_user_totp_secret.py:26:14
+25	        cursor.execute(
+26	            f'SELECT {id_column}, {secret_column} FROM {table}'
+27	        )
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: accounts\migrations\0006_alter_user_totp_secret.py:37:22
+36	                cursor.execute(
+37	                    f'UPDATE {table} '
+38	                    f'SET {secret_column} = %s '
+39	                    f'WHERE {id_column} = %s',
+40	                    [encrypted_secret, user_id]
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: accounts\migrations\0006_alter_user_totp_secret.py:61:14
+60	        cursor.execute(
+61	            f'SELECT {id_column}, {secret_column} FROM {table}'
+62	        )
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: accounts\migrations\0006_alter_user_totp_secret.py:72:22
+71	                cursor.execute(
+72	                    f'UPDATE {table} '
+73	                    f'SET {secret_column} = %s '
+74	                    f'WHERE {id_column} = %s',
+75	                    [plaintext_secret, user_id]
+
+--------------------------------------------------
+>> Issue: [B104:hardcoded_bind_all_interfaces] Possible binding to all interfaces.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-605 (https://cwe.mitre.org/data/definitions/605.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b104_hardcoded_bind_all_interfaces.html
+   Location: accounts\views.py:24:46
+23	def get_client_ip(request):
+24	    return request.META.get('REMOTE_ADDR') or '0.0.0.0'
+25	
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 1862
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 0
+		Medium: 5
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 5
+		High: 0
+Files skipped (0):
